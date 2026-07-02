@@ -1,0 +1,141 @@
+{Bienvenidos al entorno CMRE.
+Lo siguiente es un código de ejemplo que implementa un
+proceso que recibe un número de avenida como parámetro,
+se posiciona en esa avenida y la recorre.}
+
+programa parcialTurnoG
+procesos
+  proceso juntarF(ES flores:numero)
+  comenzar
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+      flores:=flores+1
+  fin
+  proceso juntarP(ES papeles:numero)
+  comenzar
+    mientras(HayPapelEnLaEsquina)
+      tomarPapel
+      papeles:=papeles+1
+  fin
+  proceso juntarTodo(ES flores:numero;ES papeles:numero)
+  comenzar
+    juntarF(flores)
+    juntarP(papeles)
+  fin
+  proceso mandarIds
+  comenzar
+    EnviarMensaje(1,r1)
+    EnviarMensaje(2,r2)
+  fin
+  proceso recorrerAvenida(ES flores:numero;ES papeles:numero)
+  comenzar
+    repetir 99
+      juntarTodo(flores,papeles)
+      mover
+    juntarTodo(flores,papeles)    
+  fin
+  proceso recorrerDeposito(ES flores:numero; ES papeles:numero)
+  variables
+    av,ca:numero
+  comenzar
+    Pos(40,40)
+    repetir 5
+      av:=PosAv
+      ca:=PosCa
+      repetir 5
+        juntarTodo(flores,papeles)
+        mover
+      Pos(av+1,ca)  
+      juntarTodo(flores,papeles)
+    repetir 5
+      juntarTodo(flores,papeles)
+      mover 
+    juntarTodo(flores,papeles)
+  fin
+  proceso recorridoRobot(ES papeles:numero;ES flores:numero;E id:numero;E av:numero;E ca:numero;ES avIni:numero;ES caIni:numero)
+  comenzar
+    recorrerAvenida(papeles,flores)
+    EnviarMensaje(id,rc)
+    RecibirMensaje(av,rc)
+    RecibirMensaje(ca,rc)
+    avIni:=PosAv
+    caIni:=1
+    repetir flores
+      BloquearEsquina(av,ca)
+      Pos(av,ca)
+      si(HayFlorEnLaBolsa)
+        depositarFlor
+      Pos(avIni,caIni)
+      LiberarEsquina(av,ca)
+    repetir papeles
+      BloquearEsquina(av,ca)
+      Pos(av,ca)
+      si(HayPapelEnLaBolsa)
+        depositarPapel
+      Pos(avIni,caIni)
+      LiberarEsquina(av,ca)
+  fin
+areas
+  areaC: AreaP (1,1,1,1)
+  areaR: AreaPC(4,1,11,100)
+  areaD: AreaPC(40,40,45,45)
+robots
+  robot robot1
+  variables
+    papeles,flores,id,av,ca,avIni,caIni:numero
+  comenzar
+    RecibirMensaje(id,rc)
+    papeles:=0
+    flores:=0
+    repetir 3
+      recorridoRobot(papeles,flores,id,av,ca,avIni,caIni)
+      Informar(id)
+      Pos(avIni+2,caIni)
+    recorridoRobot(papeles,flores,id,av,ca,avIni,caIni)
+    EnviarMensaje(id,rc)
+  fin
+  robot coordinador
+  variables
+    id,papeles,flores,primero,av,ca,cantM1,cantM2:numero
+  comenzar
+    mandarIds
+    papeles:=0
+    flores:=0
+    primero := 0
+    repetir 10
+      RecibirMensaje(id,*)
+      Random(av,40,45)
+      Random(ca,40,45)
+      si(id=1)
+        EnviarMensaje(av,r1)
+        EnviarMensaje(ca,r1)
+        cantM1:=cantM1+1
+      sino
+        si(id=2)
+          EnviarMensaje(av,r2)
+          EnviarMensaje(ca,r2)
+          cantM2:=cantM2+1
+      si (primero = 0)
+        si(cantM1=5)
+          primero:=1
+        sino
+          si(cantM2=5)
+            primero:=2
+    Informar('finalizoPrimeroElRobot',primero)   
+    recorrerDeposito(flores,papeles)
+  fin
+variables
+  r1:robot1
+  r2:robot1
+  rc:coordinador
+comenzar
+  AsignarArea(r1,areaR)
+  AsignarArea(r2,areaR)
+  AsignarArea(r1,areaD)
+  AsignarArea(r2,areaD)
+  AsignarArea(rc,areaC)
+  AsignarArea(rc,areaD)
+  Iniciar(r1,4,1)
+  Iniciar(r2,5,1)
+  Iniciar(rc,1,1)
+fin

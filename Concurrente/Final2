@@ -1,0 +1,113 @@
+programa ejemplo
+procesos
+  proceso juntarFlores(ES flores:numero)
+  comenzar
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+      flores:=flores+1
+  fin
+  proceso moverRV(ES flores:numero)
+  variables
+    av,ca:numero
+  comenzar
+    av:=PosAv
+    ca:=PosCa
+    Pos(av,ca-1)
+    repetir 7
+      juntarFlores(flores)
+      mover
+    juntarFlores(flores)
+    av:=PosAv
+    ca:=PosCa
+    Pos(av,ca-1)
+    mientras(HayFlorEnLaBolsa)
+      depositarFlor
+    Pos(av,ca)
+  fin
+  proceso moverRH(ES flores:numero)
+  variables
+    av,ca:numero
+  comenzar
+    repetir 7
+      juntarFlores(flores)
+      mover
+    juntarFlores(flores)
+    av:=PosAv
+    ca:=PosCa
+    repetir flores
+      BloquearEsquina(20,20)
+      Pos(20,20)
+      depositarFlor
+      Pos(av,ca)
+      LiberarEsquina(20,20)
+  fin
+areas
+  deposito:AreaPC(20,20,20,20)
+  AreaAH:AreaP(9,20,9,20)
+  AreaAV:AreaP(19,29,19,29)
+  AreaVH:AreaP(31,20,31,20)
+  AreaVV:AreaP(21,29,21,29)
+  recorridoAH:AreaPC(10,20,19,20)
+  recorridoAV:AreaP(19,21,19,28)
+  recorridoVH:AreaPC(21,20,30,20)
+  recorridoVV:AreaP(21,21,21,28)
+robots
+  robot robotAV
+  variables
+    flores:numero
+  comenzar
+    repetir 2 
+      derecha
+    moverRV(flores)
+    EnviarMensaje(0,robotAH)
+  fin
+  robot robotVV
+  variables
+    flores:numero
+  comenzar
+    repetir 2
+      derecha
+    moverRV(flores)
+    EnviarMensaje(0,robotVH)
+  fin
+  robot robotAH
+  variables
+    ok,flores:numero
+  comenzar
+    RecibirMensaje(ok,robotAV)
+    Pos(10,20)
+    moverRH(flores)
+  fin
+  robot robotVH
+  variables
+    ok,flores:numero
+  comenzar 
+    RecibirMensaje(ok,robotVV)
+    repetir 3
+      derecha
+    Pos(30,20)
+    moverRH(flores)
+  fin
+variables
+  RVV:robotVV
+  RAV:robotAV
+  RAH:robotAH
+  RVH:robotVH
+comenzar
+  AsignarArea(RAH,deposito)
+  AsignarArea(RVH,deposito)
+  AsignarArea(RAH,AreaAH)
+  AsignarArea(RAV,AreaAV)
+  AsignarArea(RVH,AreaVH)
+  AsignarArea(RVV,AreaVV)
+  AsignarArea(RAH,recorridoAH)
+  AsignarArea(RAV,recorridoAV)
+  AsignarArea(RVH,recorridoVH)
+  AsignarArea(RVV,recorridoVV)
+  AsignarArea(RVV,recorridoVH)
+  AsignarArea(RAV,recorridoAH)
+  Iniciar(RAH,9,20)
+  Iniciar(RAV,19,29)
+  Iniciar(RVH,31,20)
+  Iniciar(RVV,21,29)
+fin

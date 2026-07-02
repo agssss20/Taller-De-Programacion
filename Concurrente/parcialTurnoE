@@ -1,0 +1,108 @@
+{Bienvenidos al entorno CMRE.
+Lo siguiente es un cÃ³digo de ejemplo que implementa un
+proceso que recibe un nÃºmero de avenida como parÃ¡metro,
+se posiciona en esa avenida y la recorre.}
+
+programa parcialTurnoE
+procesos
+  proceso maxEsquinas(E esquinas:numero;ES max:numero; ES ganador:numero ; E id:numero)
+  comenzar
+    {Informar(id)}
+    si(max<esquinas)
+      max:=esquinas
+      ganador:=id
+  fin
+  proceso mandarIds
+  comenzar
+    EnviarMensaje(1,r1)
+    EnviarMensaje(2,r2)
+    EnviarMensaje(3,r3)
+  fin
+  proceso juntarF(ES contadorF:numero)
+  comenzar
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+      contadorF:=contadorF + 1
+  fin 
+  proceso recorrido(E id:numero)
+  variables
+    esquinas:numero
+    long:numero
+    contadorF:numero
+    av,ca:numero
+  comenzar
+    esquinas:=0
+    repetir 3
+      contadorF:=0
+      Random(long,1,4)
+      av:=PosAv
+      ca:=PosCa
+      repetir 4
+        repetir long
+          juntarF(contadorF)
+          mover
+          esquinas:=esquinas+1
+        derecha
+      repetir contadorF
+        BloquearEsquina(50,50)
+        Pos(50,50)
+        depositarFlor
+        Pos(av,ca)
+        LiberarEsquina(50,50)
+      Pos(av,ca+long+1)
+    EnviarMensaje(id,rC)
+    Informar(esquinas)
+    EnviarMensaje(esquinas,rC)
+  fin
+areas
+  areaCuadrado1: AreaP(1,1,5,16){si el robot realiza 3 cuadrados de 4x4 pongo 16 para que dsp el pos no me lo saque del area}
+  areaCuadrado2: AreaP(7,1,11,16)
+  areaCuadrado3: AreaP(14,1,18,16)
+  areaDepo:AreaPC(50,50,50,50)
+  areaCoor: AreaP(51,51,51,51)
+robots
+  robot robot1
+  variables
+    id:numero
+  comenzar
+    RecibirMensaje(id,rC)
+    Informar(id)
+    recorrido(id)
+  fin
+  robot coordinador
+  variables
+    id,esquinas,ganador,max:numero
+  comenzar
+    mandarIds
+    max:=-1
+    repetir 3
+      RecibirMensaje(id,*)
+      si(id=1)
+        RecibirMensaje(esquinas,r1)
+      sino
+        si(id=2)
+          RecibirMensaje(esquinas,r2)
+        sino
+          si(id=3)
+            RecibirMensaje(esquinas,r3)
+      maxEsquinas(esquinas,max,ganador,id)
+    Informar(ganador)
+  fin
+variables
+  r1:robot1
+  r2:robot1
+  r3:robot1
+  rC:coordinador
+comenzar
+  AsignarArea(r1,areaCuadrado1)
+  AsignarArea(r2,areaCuadrado2)
+  AsignarArea(r3,areaCuadrado3)
+  AsignarArea(r1,areaDepo)
+  AsignarArea(r2,areaDepo)
+  AsignarArea(r3,areaDepo)
+  AsignarArea(rC,areaCoor)
+  Iniciar(r1,1,1)
+  Iniciar(r2,7,1)
+  Iniciar(r3,14,1)
+  Iniciar(rC,51,51)
+fin

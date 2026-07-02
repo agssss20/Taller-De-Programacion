@@ -1,0 +1,191 @@
+{Bienvenidos al entorno CMRE.
+Lo siguiente es un cÃƒÂ³digo de ejemplo que implementa un
+proceso que recibe un nÃƒÂºmero de avenida como parÃƒÂ¡metro,
+se posiciona en esa avenida y la recorre.}
+
+programa parcialTurnoD
+procesos
+  proceso mandarMsj(E av:numero)
+  comenzar
+    EnviarMensaje(av,rp1)
+    EnviarMensaje(av,rp2)
+    EnviarMensaje(av,rf)
+  fin
+  proceso mandarIds
+  comenzar
+    EnviarMensaje(1,rp1)
+    EnviarMensaje(2,rp2)
+    EnviarMensaje(3,rf)
+  fin
+areas
+  esquinas: AreaPC(2,1,35,100)
+  area1:AreaPC(1,8,100,8)
+  area2:AreaPC(1,15,100,15)
+  area3:AreaP(1,2,1,2)
+  areaF:AreaP(1,1,1,1)
+robots
+  robot papelero
+  variables
+    papeles,id,depositado,av,ca,x,aux,aux2:numero
+    ok:boolean
+  comenzar
+    RecibirMensaje(id,f)
+    RecibirMensaje(x,f)
+    aux:=x-2
+    aux2:=99-x-2
+    depositado:=0
+    av:=PosAv
+    ca:=PosCa
+    derecha
+    repetir aux
+      si(~(HayPapelEnLaEsquina))
+        depositarPapel
+        depositado:=depositado+1
+      mover
+    repetir 2
+      LiberarEsquina(x,ca)
+      si(~(HayPapelEnLaEsquina))
+        depositarPapel
+        depositado:=depositado+1
+      si(PosAv=x)
+        mover
+        si(~(HayPapelEnLaEsquina))
+          depositarPapel
+          depositado:=depositado+1
+        LiberarEsquina(x,8)
+      BloquearEsquina(x,ca)
+      mover
+    si(~(HayPapelEnLaEsquina))
+      depositarPapel
+      depositado:=depositado+1
+    mover
+    LiberarEsquina(x,ca)
+    repetir aux2
+      si(~(HayPapelEnLaEsquina))
+        depositarPapel
+        depositado:=depositado+1
+      mover
+    si(~(HayPapelEnLaEsquina))
+      depositarPapel
+      depositado:=depositado+1
+    EnviarMensaje(id,f)
+    EnviarMensaje(depositado,f)
+    RecibirMensaje(ok,f)
+    si(ok=V)
+      Pos(av,ca)
+  fin
+  robot florero
+  variables
+    x,id,av,ca,depositado:numero
+    ok:boolean
+  comenzar
+    depositado:=0
+    av:=PosAv
+    ca:=PosCa
+    RecibirMensaje(id,f)
+    RecibirMensaje(x,f)
+    Pos(x,1)
+    repetir 6
+      si(~(HayFlorEnLaEsquina))
+        depositarFlor
+        depositado:=depositado+1
+      mover
+    repetir 2
+      LiberarEsquina(x,8)
+      si(~(HayFlorEnLaEsquina))
+        depositarFlor
+        depositado:=depositado+1
+      si(PosAv=x)
+        mover
+        si(~(HayFlorEnLaEsquina))
+          depositarFlor
+          depositado:=depositado+1
+        LiberarEsquina(x,8)
+      BloquearEsquina(x,8)
+      mover
+    LiberarEsquina(x,8)
+    repetir 5
+      si(~(HayFlorEnLaEsquina))
+        depositarFlor
+        depositado:=depositado+1
+      mover
+    repetir 2
+      si(~(HayFlorEnLaEsquina))
+        depositarFlor
+        depositado:=depositado+1
+      si(PosAv=x)
+        mover
+        si(~(HayFlorEnLaEsquina))
+          depositarFlor
+          depositado:=depositado+1
+        LiberarEsquina(x,15)
+      BloquearEsquina(x,15)
+      mover
+    LiberarEsquina(x,15)
+    repetir 80
+      si(~(HayFlorEnLaEsquina))
+        depositarFlor
+        depositado:=depositado+1
+      mover
+    si(~(HayFlorEnLaEsquina))
+      depositarFlor
+      depositado:=depositado+1
+    EnviarMensaje(id,f)
+    EnviarMensaje(depositado,f)
+    RecibirMensaje(ok,f)
+    si(ok=V)
+      Pos(av,ca)
+  fin
+  robot fiscalizador
+  variables
+    x,y,id,cant,primero,depositado,av:numero
+  comenzar
+    mandarIds
+    Random(av,2,35)
+    mandarMsj(av)
+    RecibirMensaje(id,*)
+    si(id=1)
+      RecibirMensaje(cant,rp1)
+      primero:=id
+      depositado:=cant
+      EnviarMensaje(V,rp1)
+      EnviarMensaje(F,rp2)
+      EnviarMensaje(F,rf)
+    sino
+      si(id=2)
+        RecibirMensaje(cant,rp2)
+        primero:=id
+        depositado:=cant
+        EnviarMensaje(V,rp2)
+        EnviarMensaje(F,rp1)
+        EnviarMensaje(F,rf)
+      sino
+        RecibirMensaje(cant,rf)
+        primero:=id
+        depositado:=cant
+        EnviarMensaje(V,rf)
+        EnviarMensaje(F,rp1)
+        EnviarMensaje(F,rp2)
+    repetir 2
+      RecibirMensaje(id,*)
+      RecibirMensaje(cant,*)
+    Informar('primero',primero)
+    Informar('objetosD',depositado)
+  fin
+variables
+  rp1,rp2:papelero
+  rf:florero
+  f:fiscalizador
+comenzar
+  AsignarArea(rp1,area1)
+  AsignarArea(rp2,area2)
+  AsignarArea(rf,area3)
+  AsignarArea(f,areaF)
+  AsignarArea(rp1,esquinas)
+  AsignarArea(rp2,esquinas)
+  AsignarArea(rf,esquinas)
+  Iniciar(rp1,1,8)
+  Iniciar(rp2,1,15)
+  Iniciar(rf,1,2)
+  Iniciar(f,1,1)
+fin

@@ -1,0 +1,123 @@
+programa ejemplo
+procesos
+  proceso mandarId
+  comenzar
+    EnviarMensaje(1,robotF)
+    EnviarMensaje(2,robotP)
+  fin
+areas
+  cuadradoA: AreaPC(11,11,15,15)
+  cuadradoB: AreaPC(21,11,25,15)
+  areaF:AreaP(1,1,1,1)
+  fuente:AreaPC(18,13,18,13)
+  lugarF:AreaP(2,2,2,2)
+  lugarP:AreaP(3,3,3,3)
+robots
+  robot fiscal
+  variables
+    ok:numero
+    id:numero
+  comenzar
+    mandarId
+    repetir 2 
+      RecibirMensaje(ok,*)
+    EnviarMensaje(0,robotF)
+    EnviarMensaje(0,robotP)
+    RecibirMensaje(id,*)
+    si(id = 1)
+      Informar('robotFloreroGanador',id)
+    sino
+      Informar('robotPapeleroGanador',id)
+    RecibirMensaje(id,*)
+  fin
+  robot florero
+  variables
+    ok:numero
+    id:numero
+    flores,papeles:numero
+    ca,av:numero
+  comenzar
+    flores:=0
+    papeles:=0
+    RecibirMensaje(id,robotFis)
+    repetir 5
+      BloquearEsquina(18,13)
+      Pos(18,13)
+      tomarFlor
+      flores:=flores+1
+      Random(av,11,15)
+      Random(ca,11,15)
+      Pos(av,ca)
+      LiberarEsquina(18,13)
+      depositarFlor
+    Pos(2,2)
+    EnviarMensaje(1,robotFis)
+    RecibirMensaje(ok,robotFis)
+    mientras(papeles = 0)
+      Random(av,21,25)
+      Random(ca,11,15)
+      Pos(av,ca)
+      si(HayPapelEnLaEsquina)
+        tomarPapel
+        papeles:= papeles + 1
+        BloquearEsquina(18,13)
+        Pos(18,13)
+        depositarPapel
+        Pos(av,ca)
+        LiberarEsquina(18,13)
+        EnviarMensaje(id,robotFis)
+  fin
+  robot papelero
+  variables
+    id,ok:numero
+    papeles,flores:numero
+    ca,av:numero
+  comenzar
+    papeles:=0
+    flores:=0
+    RecibirMensaje(id,robotFis)
+    repetir 5
+      BloquearEsquina(18,13)
+      Pos(18,13)
+      tomarPapel
+      papeles := papeles + 1
+      Random(av,21,25)
+      Random(ca,11,15)
+      Pos(av,ca)
+      LiberarEsquina(18,13)
+      depositarPapel
+    Pos(3,3)
+    EnviarMensaje(1,robotFis)
+    RecibirMensaje(ok,robotFis)
+    mientras(flores = 0)
+      Random(av,11,15)
+      Random(ca,11,15)
+      Pos(av,ca)
+      si(HayFlorEnLaEsquina)
+        tomarFlor
+        flores:= flores + 1
+        BloquearEsquina(18,13)
+        Pos(18,13)
+        depositarFlor
+        Pos(av,ca)
+        LiberarEsquina(18,13)
+        EnviarMensaje(id,robotFis)
+  fin
+variables
+  robotFis:fiscal
+  robotP:papelero
+  robotF:florero
+comenzar
+  AsignarArea(robotFis,areaF)
+  AsignarArea(robotF,cuadradoA)
+  AsignarArea(robotF,fuente)
+  AsignarArea(robotP,cuadradoB)
+  AsignarArea(robotP,fuente)
+  AsignarArea(robotF,lugarF)
+  AsignarArea(robotP,lugarP)
+  AsignarArea(robotF,cuadradoB)
+  AsignarArea(robotP,cuadradoA)
+  Iniciar(robotFis,1,1)
+  Iniciar(robotF,2,2)
+  Iniciar(robotP,3,3)
+fin

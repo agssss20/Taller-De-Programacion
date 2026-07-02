@@ -1,0 +1,106 @@
+{Bienvenidos al entorno CMRE.
+Lo siguiente es un código de ejemplo que implementa un
+proceso que recibe un número de avenida como parámetro,
+se posiciona en esa avenida y la recorre.}
+
+programa parcialTurnoL
+procesos
+  proceso mandarIds
+  comenzar
+    EnviarMensaje(1,r1)
+    EnviarMensaje(2,r2)
+    EnviarMensaje(3,r3)
+  fin
+  proceso juntarF(ES flores:numero)
+  comenzar
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+      flores:=flores+1
+  fin
+areas
+  cuadrante: AreaPC(10,10,30,30)
+  area1:AreaP(1,1,1,1)
+  area2:AreaP(2,1,2,1)
+  area3:AreaP(3,1,3,1)
+  areaF:AreaP(5,1,5,1)
+  areaD:AreaC(5,5,5,5)
+robots
+  robot florero
+  variables
+    intento,x,y,id,flores,av,ca:numero
+  comenzar
+    flores:=0
+    RecibirMensaje(id,rf)
+    Random(intento,2,5)
+    av:=PosAv
+    ca:=PosCa
+    repetir intento 
+      flores:=0
+      EnviarMensaje(id,rf)
+      RecibirMensaje(x,rf)
+      RecibirMensaje(y,rf)
+      BloquearEsquina(x,y)
+      Pos(x,y)
+      juntarF(flores)
+      Pos(av,ca)
+      LiberarEsquina(x,y)
+      repetir flores
+        BloquearEsquina(5,5)
+        Pos(5,5)
+        depositarFlor
+        Pos(av,ca)
+        LiberarEsquina(5,5)
+    EnviarMensaje(0,rf) 
+  fin
+  robot fiscalizador
+  variables
+    x,y,id,flores,aux:numero
+  comenzar
+    mandarIds
+    aux:=0
+    flores:=0
+    mientras(aux<>3)
+      RecibirMensaje(id,*)
+      si(id=1)
+        Random(x,10,30)
+        EnviarMensaje(x,r1)
+        Random(y,10,30)
+        EnviarMensaje(y,r1)
+      sino
+        si(id=2)
+          Random(x,10,30)
+          EnviarMensaje(x,r2)
+          Random(y,10,30)
+          EnviarMensaje(y,r2)
+        sino
+          si(id=3)  
+            Random(x,10,30)
+            EnviarMensaje(x,r3)
+            Random(y,10,30)
+            EnviarMensaje(y,r3)
+          sino
+            aux:=aux+1 
+    Pos(5,5)
+    juntarF(flores)
+    Informar('floresTotales',flores)
+  fin
+variables
+  r1,r2,r3:florero
+  rf:fiscalizador
+comenzar
+  AsignarArea(r1,area1)
+  AsignarArea(r1,cuadrante)
+  AsignarArea(r1,areaD)
+  AsignarArea(r2,area2)
+  AsignarArea(r2,cuadrante)
+  AsignarArea(r2,areaD)
+  AsignarArea(r3,area3)
+  AsignarArea(r3,cuadrante)
+  AsignarArea(r3,areaD)
+  AsignarArea(rf,areaF)
+  AsignarArea(rf,areaD)
+  Iniciar(r1,1,1)
+  Iniciar(r2,2,1)
+  Iniciar(r3,3,1)
+  Iniciar(rf,5,1)
+fin

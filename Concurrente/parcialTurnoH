@@ -1,0 +1,125 @@
+{Bienvenidos al entorno CMRE.
+Lo siguiente es un cÃƒÂ³digo de ejemplo que implementa un
+proceso que recibe un nÃƒÂºmero de avenida como parÃƒÂ¡metro,
+se posiciona en esa avenida y la recorre.}
+
+programa parcialTurnoH
+procesos
+  proceso mandarIds
+  comenzar
+    EnviarMensaje(1,r1)
+    EnviarMensaje(2,r2)
+    EnviarMensaje(3,r3)
+  fin
+  proceso recibirMsj2(E id:numero; ES floresR:numero)
+  comenzar
+    si(id=1)
+      RecibirMensaje(floresR,r1)
+    sino
+      si(id=2)
+        RecibirMensaje(floresR,r2)
+      sino
+        RecibirMensaje(floresR,r3)
+  fin
+  proceso maxRobot(E flores:numero;ES max:numero;E id:numero;ES ganador:numero)
+  comenzar
+    si(max<flores)
+      max:=flores
+      ganador:=id
+  fin
+  proceso juntarF(ES flores:numero)
+  comenzar
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+      flores:=flores+1
+  fin
+  proceso realizarCuadrados(E lado:numero;ES flores:numero;E id:numero;ES av:numero;ES ca:numero)
+  variables
+    ok:boolean
+  comenzar
+    RecibirMensaje(id,rc)
+    RecibirMensaje(lado,rc)
+    repetir 3
+      av:=PosAv
+      ca:=PosCa
+      repetir 4
+        repetir lado
+          juntarF(flores)
+          mover
+        derecha
+      repetir flores
+        BloquearEsquina(50,50)
+        Pos(50,50)
+        si(HayFlorEnLaBolsa)
+          depositarFlor
+        Pos(av,ca)
+        LiberarEsquina(50,50)
+      EnviarMensaje(id,rc)
+      Pos(av,ca+lado+1)
+    RecibirMensaje(ok,rc)
+    EnviarMensaje(id,rc)
+    EnviarMensaje(flores,rc)
+  fin
+areas
+  areaD: AreaC (50,50,50,50)
+  area1: AreaP(1,1,7,26)
+  area2: AreaP(10,1,16,26)
+  area3: AreaP(20,1,26,26)
+  areaC: AreaP(100,100,100,100)
+robots
+  robot recolector1
+  variables
+    flores,lado,id,av,ca:numero
+  comenzar
+    flores:=0
+    realizarCuadrados(lado,flores,id,av,ca)
+  fin
+  robot coordinador
+  variables
+    flores,floresR,id,max,ganador,lado:numero
+  comenzar
+    flores:=0
+    max:=-1
+    mandarIds
+    Random(lado,1,6)
+    EnviarMensaje(lado,r1)
+    Random(lado,1,6)
+    EnviarMensaje(lado,r2)
+    Random(lado,1,6)
+    EnviarMensaje(lado,r3)
+    repetir 9
+      RecibirMensaje(id,*)
+      BloquearEsquina(50,50)
+      Pos(50,50)
+      juntarF(flores)
+      Pos(100,100)
+      LiberarEsquina(50,50)
+      Informar(flores)
+    EnviarMensaje(V,r1)
+    EnviarMensaje(V,r2)
+    EnviarMensaje(V,r3)
+    repetir 3
+      RecibirMensaje(id,*)
+      recibirMsj2(id,floresR)
+      maxRobot(floresR,max,id,ganador)
+    Informar('ganador',ganador)
+  fin
+variables
+  r1:recolector1
+  r2:recolector1
+  r3:recolector1
+  rc:coordinador
+comenzar
+  AsignarArea(r1,area1)
+  AsignarArea(r1,areaD)
+  AsignarArea(r2,area2)
+  AsignarArea(r2,areaD)
+  AsignarArea(r3,area3)
+  AsignarArea(r3,areaD)
+  AsignarArea(rc,areaC)
+  AsignarArea(rc,areaD)
+  Iniciar(r1,1,1)
+  Iniciar(r2,10,1)
+  Iniciar(r3,20,1)
+  Iniciar(rc,100,100)
+fin

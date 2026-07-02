@@ -1,0 +1,127 @@
+{Bienvenidos al entorno CMRE.
+Lo siguiente es un cÃƒÂ³digo de ejemplo que implementa un
+proceso que recibe un nÃƒÂºmero de avenida como parÃƒÂ¡metro,
+se posiciona en esa avenida y la recorre.}
+
+programa parcialTurnoF
+procesos
+  proceso juntarF(ES flores:numero)
+  comenzar
+    mientras(HayFlorEnLaEsquina)
+      tomarFlor
+      flores:=flores + 1
+  fin
+  proceso mandarIds
+  comenzar
+    EnviarMensaje(1,r2)
+    EnviarMensaje(2,r4)
+  fin
+  proceso recorrerEquipo(ES flores:numero)
+  variables
+    av,ca:numero
+  comenzar
+    repetir 2
+      repetir 9
+        si(HayFlorEnLaEsquina)
+          juntarF(flores)
+        mover
+      derecha
+    si(HayFlorEnLaEsquina)
+      juntarF(flores)
+    av:=PosAv
+    ca:=PosCa
+    repetir flores
+      BloquearEsquina(20,20)
+      Pos(20,20)
+      si(HayFlorEnLaBolsa)
+        depositarFlor
+      Pos(av,ca)
+      LiberarEsquina(20,20)
+  fin
+areas{hice PC ya que 2 robots hacen un cuadrado , podria ser privada el area}
+  cuadrado1: AreaPC(1,1,11,10)
+  cuadrado2: AreaPC(13,1,23,10)
+  areaDepo:AreaPC(20,20,20,20)
+  areaF: AreaP(30,1,30,1)
+robots
+  robot robot1
+  variables
+    id,flores:numero
+  comenzar
+    flores:=0
+    recorrerEquipo(flores)
+    EnviarMensaje(flores,r2)
+  fin
+  robot robot2
+  variables
+    id,flores:numero
+  comenzar
+    RecibirMensaje(id,rf)
+    RecibirMensaje(flores,r1)
+    repetir 2
+      derecha
+    recorrerEquipo(flores)
+    Informar(flores)
+    EnviarMensaje(id,rf)
+    EnviarMensaje(flores,rf)
+  fin
+  robot robot3
+  variables
+    id,flores:numero
+  comenzar
+    flores:=0
+    recorrerEquipo(flores)
+    EnviarMensaje(flores,r4)
+  fin
+  robot robot4
+  variables
+    id,flores:numero
+  comenzar
+    RecibirMensaje(id,rf)
+    RecibirMensaje(flores,r3)
+    repetir 2
+      derecha
+    recorrerEquipo(flores)
+    Informar(flores)
+    EnviarMensaje(id,rf)
+    EnviarMensaje(flores,rf)
+  fin
+  robot fiscalizador
+  variables
+    id,totalA,totalB:numero
+  comenzar
+    mandarIds
+    repetir 2
+      RecibirMensaje(id,*)
+      si(id = 1)
+        RecibirMensaje(totalA,r2)
+      sino
+        si(id=2)
+          RecibirMensaje(totalB,r4)
+    si(totalA > totalB)
+      Informar('ganoA',totalA)
+    sino
+      Informar('ganoB',totalB)
+  fin
+variables
+  r1:robot1
+  r2:robot2
+  r3:robot3
+  r4:robot4
+  rf:fiscalizador
+comenzar
+  AsignarArea(r1,cuadrado1)
+  AsignarArea(r2,cuadrado1)
+  AsignarArea(r3,cuadrado2)
+  AsignarArea(r4,cuadrado2)
+  AsignarArea(r1,areaDepo)
+  AsignarArea(r2,areaDepo)
+  AsignarArea(r3,areaDepo)
+  AsignarArea(r4,areaDepo)
+  AsignarArea(rf,areaF)
+  Iniciar(r1,1,1)
+  Iniciar(r2,11,10)
+  Iniciar(r3,13,1)
+  Iniciar(r4,23,10)
+  Iniciar(rf,30,1)
+fin
